@@ -1,123 +1,51 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ku">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10251b">
 <title>Minecraft Bedrock Mods Hub</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#0d1711;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- background:linear-gradient(135deg,#173d28,#10251b);
- padding:30px 15px;
- text-align:center;
- border-bottom:2px solid #42db79;
-}
-header h1{color:#6dff9c;font-size:25px}
-header p{color:#c2d8c9}
+body{margin:0;background:#0d1711;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:30px 15px;background:#173d28;border-bottom:2px solid #42db79}
+header h1{color:#6dff9c}
 main{max-width:950px;margin:auto;padding:18px}
-input{
- width:100%;
- padding:14px;
- margin:7px 0;
- border:1px solid #345941;
- border-radius:10px;
- background:#18291e;
- color:white;
- font-size:16px;
-}
 h2{color:#69f593}
-button,.download{
- display:inline-block;
- border:0;
- background:#39d875;
- color:#071b0e;
- padding:12px 17px;
- border-radius:9px;
- font-weight:bold;
- cursor:pointer;
- text-decoration:none;
- margin-top:8px;
-}
-.mods{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:15px;
-}
-.card{
- background:#18291e;
- border:1px solid #31563c;
- padding:14px;
- border-radius:14px;
-}
-.card img{
- width:100%;
- height:155px;
- object-fit:cover;
- border-radius:10px;
-}
-.admin{
- margin-top:30px;
- background:#15251a;
- padding:17px;
- border:1px solid #42a866;
- border-radius:14px;
-}
-footer{
- text-align:center;
- padding:25px;
- color:#9bb9a4;
-}
-.hidden{display:none}
+input{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #345941;background:#18291e;color:white}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#18291e;border:1px solid #31563c;padding:14px;border-radius:14px}
+.card img{width:100%;height:155px;object-fit:cover;border-radius:10px}
+button,.download{display:inline-block;background:#39d875;color:#071b0e;padding:12px 17px;border:0;border-radius:9px;font-weight:bold;text-decoration:none;cursor:pointer;margin-top:8px}
+.admin{margin-top:30px;background:#15251a;padding:17px;border:1px solid #42a866;border-radius:14px}
+footer{text-align:center;padding:25px;color:#9bb9a4}
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>⛏ Minecraft Bedrock Mods Hub</h1>
 <p>Discover • Download • Enjoy</p>
 </header>
-
 <main>
-
 <h2>🔎 Search Mods</h2>
 <input id="search" placeholder="Search for a mod..." oninput="renderMods()">
-
 <h2>🔥 Minecraft Mods Store</h2>
 <div class="mods" id="mods"></div>
 
 <div class="admin">
 <h2>⚙️ Add New Mod</h2>
-
 <input id="name" placeholder="Mod Name">
 <input id="image" placeholder="Mod Image URL">
 <input id="link" placeholder="Mod Download URL">
 <input id="description" placeholder="Mod Description">
-
 <button onclick="addMod()">➕ Add Mod</button>
-
 <p id="message"></p>
 </div>
-
 </main>
-
-<footer>
-Minecraft Bedrock Mods Hub © 2026
-</footer>
-
+<footer>Minecraft Bedrock Mods Hub © 2026</footer>
 <script>
-
-// Add your mods here
-let mods = [
+let mods=[
 {
 name:"Example Mod",
 image:"https://placehold.co/500x300/183b29/ffffff?text=Minecraft+Mod",
@@ -126,79 +54,48 @@ link:"https://example.com/mod.mcaddon"
 }
 ];
 
-function renderMods(){
-
- const area=document.getElementById("mods");
- const search=document.getElementById("search").value.toLowerCase();
-
- const filtered=mods.filter(m=>
- m.name.toLowerCase().includes(search)
- );
-
- if(filtered.length===0){
- area.innerHTML="<p>No mods found.</p>";
- return;
- }
-
- area.innerHTML=filtered.map(m=>`
- <div class="card">
- <img src="${safe(m.image)}" alt="Mod">
- <h3>${safe(m.name)}</h3>
- <p>${safe(m.description)}</p>
- <a class="download"
- href="${safe(m.link)}"
- target="_blank"
- rel="noopener">
- ⬇ Download
- </a>
- </div>
- `).join("");
+function safe(value){
+return String(value).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
 }
 
-function safe(value){
- return String(value).replace(/[&<>"']/g,c=>({
- '&':'&amp;',
- '<':'&lt;',
- '>':'&gt;',
- '"':'&quot;',
- "'":'&#39;'
- }[c]));
+function renderMods(){
+const area=document.getElementById("mods");
+const search=document.getElementById("search").value.toLowerCase();
+const filtered=mods.filter(m=>m.name.toLowerCase().includes(search));
+if(!filtered.length){
+area.innerHTML="<p>No mods found.</p>";
+return;
+}
+area.innerHTML=filtered.map(m=>`
+<div class="card">
+<img src="${safe(m.image)}" alt="Mod image">
+<h3>${safe(m.name)}</h3>
+<p>${safe(m.description)}</p>
+<a class="download" href="${safe(m.link)}" target="_blank" rel="noopener">⬇ Download</a>
+</div>`).join("");
 }
 
 function addMod(){
+const name=document.getElementById("name").value.trim();
+const image=document.getElementById("image").value.trim();
+const link=document.getElementById("link").value.trim();
+const description=document.getElementById("description").value.trim();
 
- const name=document.getElementById("name").value.trim();
- const image=document.getElementById("image").value.trim();
- const link=document.getElementById("link").value.trim();
- const description=document.getElementById("description").value.trim();
-
- if(!name || !image || !link){
- document.getElementById("message").innerText=
- "Please enter the name, image and download link.";
- return;
- }
-
- if(!/^https?:\/\//i.test(image) ||
- !/^https?:\/\//i.test(link)){
- document.getElementById("message").innerText=
- "Please enter valid links.";
- return;
- }
-
- mods.unshift({name,image,link,description});
- renderMods();
-
- document.getElementById("message").innerText=
- "Mod added temporarily! Update GitHub code to publish it.";
-
- document.getElementById("name").value="";
- document.getElementById("image").value="";
- document.getElementById("link").value="";
- document.getElementById("description").value="";
+if(!name||!image||!link){
+document.getElementById("message").innerText="Please enter name, image and download link.";
+return;
 }
-
+if(!/^https?:\/\//i.test(image)||!/^https?:\/\//i.test(link)){
+document.getElementById("message").innerText="Please enter valid links.";
+return;
+}
+mods.unshift({name,image,link,description});
 renderMods();
-
+document.getElementById("message").innerText="Added temporarily. Update the mods list in index.html to publish it.";
+}
+renderMods();
 </script>
 </body>
 </html>
