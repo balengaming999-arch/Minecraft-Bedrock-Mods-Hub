@@ -1,1 +1,57 @@
 
+name: Add Minecraft Mod
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Mod name
+        required: true
+      image:
+        description: Image URL
+        required: true
+      link:
+        description: Download URL
+        required: true
+      description:
+        description: Mod description
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  add-mod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add mod to catalogue
+        env:
+          MOD_NAME: ${{ inputs.name }}
+          MOD_IMAGE: ${{ inputs.image }}
+          MOD_LINK: ${{ inputs.link }}
+          MOD_DESCRIPTION: ${{ inputs.description }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          path = Path("mods.json")
+          mods = json.loads(path.read_text()) if path.exists() else []
+          mods.insert(0, {
+              "name": os.environ["MOD_NAME"],
+              "image": os.environ["MOD_IMAGE"],
+              "link": os.environ["MOD_LINK"],
+              "description": os.environ["MOD_DESCRIPTION"]
+          })
+          path.write_text(json.dumps(mods, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Save changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mods.json
+          git diff --cached --quiet || git commit -m "Add new mod"
+          git pus
