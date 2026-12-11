@@ -7,15 +7,19 @@ on:
       name:
         description: Mod name
         required: true
+        type: string
       image:
         description: Image URL
         required: true
+        type: string
       link:
         description: Download URL
         required: true
+        type: string
       description:
         description: Mod description
         required: false
+        type: string
 
 permissions:
   contents: write
@@ -23,8 +27,10 @@ permissions:
 jobs:
   add-mod:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Get repository files
+        uses: actions/checkout@v4
 
       - name: Add mod to catalogue
         env:
@@ -34,18 +40,28 @@ jobs:
           MOD_DESCRIPTION: ${{ inputs.description }}
         run: |
           python3 - <<'PY'
-          import json, os
+          import json
+          import os
           from pathlib import Path
 
           path = Path("mods.json")
-          mods = json.loads(path.read_text()) if path.exists() else []
+
+          if path.exists():
+              mods = json.loads(path.read_text(encoding="utf-8"))
+          else:
+              mods = []
+
           mods.insert(0, {
               "name": os.environ["MOD_NAME"],
               "image": os.environ["MOD_IMAGE"],
               "link": os.environ["MOD_LINK"],
-              "description": os.environ["MOD_DESCRIPTION"]
+              "description": os.environ.get("MOD_DESCRIPTION", "")
           })
-          path.write_text(json.dumps(mods, ensure_ascii=False, indent=2))
+
+          path.write_text(
+              json.dumps(mods, ensure_ascii=False, indent=2),
+              encoding="utf-8"
+          )
           PY
 
       - name: Save changes
@@ -54,4 +70,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add mods.json
           git diff --cached --quiet || git commit -m "Add new mod"
-          git pus
+          git push
