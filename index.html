@@ -1,117 +1,86 @@
-sb_publishable_bo7bhIGiSOqdtBOLWKcM9A_74cuqZHs charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b16">
 <title>Minecraft Bedrock Mods Hub</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;background:#10251b;color:white;font-family:Arial;text-align:center;padding:20px}
-h1{color:#65e572}
-input,button{padding:12px;margin:7px;border:0;border-radius:8px;width:90%;max-width:350px}
-button{background:#39b54a;color:white;font-weight:bold}
-.card{background:#203c2c;padding:15px;margin:15px auto;border-radius:12px;max-width:350px}
-.card img{width:100%;border-radius:10px}
-a{color:#75ef83}
-#admin{display:none}
+*{box-sizing:border-box}
+body{margin:0;background:#101b16;color:white;font-family:Arial,sans-serif}
+header{background:#183b29;padding:25px 15px;text-align:center}
+header h1{margin:0;color:#7cff9b;font-size:25px}
+header p{color:#d0e8d7}
+main{max-width:900px;margin:auto;padding:18px}
+input{width:100%;padding:13px;margin:8px 0;border:0;border-radius:9px;font-size:16px}
+h2{color:#7cff9b}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#1b2c22;border:1px solid #31543c;border-radius:13px;padding:14px}
+.card img{width:100%;height:145px;object-fit:cover;border-radius:9px}
+.card h3{margin-bottom:8px}
+button,.download{display:inline-block;background:#37c76b;color:#071b0e;border:0;padding:12px 17px;border-radius:8px;font-weight:bold;text-decoration:none;cursor:pointer}
+footer{text-align:center;padding:25px;color:#a9c5af}
+.empty{text-align:center;color:#bdcdbf;padding:30px}
 </style>
 </head>
 <body>
 
-<h1>🎮 Minecraft Bedrock Mods Hub</h1>
-<p>مۆدی مینکرافت دابەزێنە</p>
+<header>
+<h1>⛏ Minecraft Bedrock Mods Hub</h1>
+<p>Discover and Download Minecraft Mods</p>
+</header>
 
-<div id="mods">چاوەڕێ بکە...</div>
+<main>
+<input id="search" placeholder="Search mods..." oninput="renderMods()">
 
-<hr>
-<h2>Admin Login</h2>
-<input id="email" type="email" placeholder="ئیمەیڵ">
-<input id="password" type="password" placeholder="پاسۆرد">
-<button onclick="login()">چوونەژوورەوە</button>
-<p id="status"></p>
+<h2>🔥 Latest Mods</h2>
+<div class="mods" id="mods"></div>
+</main>
 
-<div id="admin">
-<h2>زیادکردنی مۆدی نوێ</h2>
-<input id="modname" placeholder="ناوی مۆد">
-<input id="image" type="file" accept="image/*">
-<input id="file" type="file" accept=".mcaddon,.mcpack">
-<button onclick="addMod()">زیادکردنی مۆد</button>
-<button onclick="logout()">چوونەدەرەوە</button>
-</div>
+<footer>
+Minecraft Bedrock Mods Hub © 2026
+</footer>
 
 <script>
-const SUPABASE_URL = "PROJECT_URL_لێرە";sb_publishable_bo7bhIGiSOqdtBOLWKcM9A_74cuqZHs
-const SUPABASE_KEY = "PUBLIC_KEY_لێرە";sb_publishable_bo7bhIGiSOqdtBOLWKcM9A_74cuqZHs
+// Add new mods here:
+const mods = [
+{
+name: "Example Mod",
+image: "https://placehold.co/500x300/183b29/ffffff?text=Minecraft+Mod",
+description: "Your Minecraft Bedrock mod",
+link: "https://example.com/mod.mcaddon"
+}
+];
 
-const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-async function loadMods(){
+function renderMods(){
  const area=document.getElementById("mods");
- const {data,error}=await db.from("mods").select("*").order("created_at",{ascending:false});
- if(error){area.innerText="هەڵە لە بارکردنی مۆدەکان";return;}
- area.innerHTML="";
- data.forEach(m=>{
-  area.innerHTML+=`
-  <div class="card">
-  <h3>${safe(m.name)}</h3>
-  ${m.image_url?`<img src="${safe(m.image_url)}">`:""}
-  <p><a href="${safe(m.file_url)}" target="_blank">⬇️ دابەزاندنی مۆد</a></p>
-  </div>`;
- });
-}
+ const search=document.getElementById("search").value.toLowerCase();
+ const filtered=mods.filter(m=>m.name.toLowerCase().includes(search));
 
-function safe(s){
- const d=document.createElement("div");
- d.textContent=s||"";
- return d.innerHTML;
-}
-
-async function login(){
- const {error}=await db.auth.signInWithPassword({
-  email:document.getElementById("email").value,
-  password:document.getElementById("password").value
- });
- document.getElementById("status").innerText=error?error.message:"چوویتە ژوورەوە";
- checkLogin();
-}
-
-async function checkLogin(){
- const {data}=await db.auth.getSession();
- document.getElementById("admin").style.display=data.session?"block":"none";
-}
-
-async function logout(){
- await db.auth.signOut();
- checkLogin();
-}
-
-async function addMod(){
- const name=document.getElementById("modname").value.trim();
- const file=document.getElementById("file").files[0];
- const img=document.getElementById("image").files[0];
- if(!name||!file){alert("ناوی مۆد و فایلی مۆد پڕبکەرەوە");return;}
- if(!/\.(mcaddon|mcpack)$/i.test(file.name)){alert("تەنها فایلی mcaddon یان mcpack");return;}
-
- const filePath=Date.now()+"_"+file.name;
- let result=await db.storage.from("mods").upload(filePath,file);
- if(result.error){alert(result.error.message);return;}
- const fileUrl=db.storage.from("mods").getPublicUrl(filePath).data.publicUrl;
-
- let imageUrl=null;
- if(img){
-  const imagePath=Date.now()+"_"+img.name;
-  const up=await db.storage.from("mods").upload(imagePath,img);
-  if(up.error){alert(up.error.message);return;}
-  imageUrl=db.storage.from("mods").getPublicUrl(imagePath).data.publicUrl;
+ if(!filtered.length){
+  area.innerHTML='<div class="empty">No mods found.</div>';
+  return;
  }
 
- const {error}=await db.from("mods").insert({
-  name:name,image_url:imageUrl,file_url:fileUrl
- });
- if(error){alert(error.message);return;}
- alert("مۆدەکە زیادکرا!");
- loadMods();
+ area.innerHTML=filtered.map(m=>`
+ <div class="card">
+  <img src="${safe(m.image)}" alt="Mod image">
+  <h3>${safe(m.name)}</h3>
+  <p>${safe(m.description)}</p>
+  <a class="download" href="${safe(m.link)}" target="_blank" rel="noopener">⬇ Download</a>
+ </div>
+ `).join("");
 }
 
-loadMods();
-checkLogin();
+function safe(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+renderMods();
 </script>
 </body>
 </html>
