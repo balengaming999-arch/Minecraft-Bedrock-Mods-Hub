@@ -3,178 +3,119 @@
 <html lang="ku">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10251b">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minecraft Bedrock Mods Hub</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#101c16;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- background:linear-gradient(135deg,#174d2d,#10251b);
- padding:35px 15px;
- text-align:center;
- border-bottom:3px solid #49db72;
-}
-header h1{color:#62ed87;font-size:28px}
-header p{color:#ddd}
-.container{max-width:850px;margin:auto;padding:18px}
-h2{color:#66e88a}
-input{
- width:100%;
- padding:15px;
- margin:8px 0;
- border:0;
- border-radius:10px;
- font-size:16px;
-}
-button{
- padding:14px;
- border:0;
- border-radius:10px;
- background:#42d66b;
- color:#10251b;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
-}
-.card{
- background:#1c3426;
- border:1px solid #315c3e;
- border-radius:15px;
- padding:15px;
- margin:15px 0;
-}
-.card img{
- width:100%;
- height:190px;
- object-fit:cover;
- border-radius:10px;
-}
-.download{
- display:block;
- background:#42d66b;
- color:#10251b;
- padding:13px;
- text-align:center;
- text-decoration:none;
- border-radius:10px;
- font-weight:bold;
- margin-top:10px;
-}
+body{margin:0;background:#10251b;color:white;font-family:Arial;text-align:center;padding:20px}
+h1{color:#65e572}
+input,button{padding:12px;margin:7px;border:0;border-radius:8px;width:90%;max-width:350px}
+button{background:#39b54a;color:white;font-weight:bold}
+.card{background:#203c2c;padding:15px;margin:15px auto;border-radius:12px;max-width:350px}
+.card img{width:100%;border-radius:10px}
+a{color:#75ef83}
 #admin{display:none}
-.center{text-align:center}
-footer{
- text-align:center;
- padding:25px;
- color:#aaa;
-}
 </style>
 </head>
 <body>
 
-<header>
-<h1>⛏ MINECRAFT</h1>
-<h2>BEDROCK MODS HUB</h2>
-<p>Best Minecraft Bedrock Mods</p>
-</header>
+<h1>🎮 Minecraft Bedrock Mods Hub</h1>
+<p>مۆدی مینکرافت دابەزێنە</p>
 
-<div class="container">
-
-<h2>🔎 Search Mods</h2>
-<input id="search" placeholder="Search for a mod...">
-
-<h2>🎮 All Mods</h2>
-<div id="mods"></div>
+<div id="mods">چاوەڕێ بکە...</div>
 
 <hr>
-
-<h2>🔐 Admin Panel</h2>
-<button onclick="login()">Admin Login</button>
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="ئیمەیڵ">
+<input id="password" type="password" placeholder="پاسۆرد">
+<button onclick="login()">چوونەژوورەوە</button>
+<p id="status"></p>
 
 <div id="admin">
-<h2>➕ Add New Mod</h2>
-<input id="modname" placeholder="Mod Name">
-<input id="modimage" placeholder="Image URL">
-<input id="modlink" placeholder="Download Link">
-<button onclick="addMod()">Add Mod</button>
+<h2>زیادکردنی مۆدی نوێ</h2>
+<input id="modname" placeholder="ناوی مۆد">
+<input id="image" type="file" accept="image/*">
+<input id="file" type="file" accept=".mcaddon,.mcpack">
+<button onclick="addMod()">زیادکردنی مۆد</button>
+<button onclick="logout()">چوونەدەرەوە</button>
 </div>
-
-</div>
-
-<footer>
-Minecraft Bedrock Mods Hub © 2026
-</footer>
 
 <script>
-let mods=[];
+const SUPABASE_URL = "PROJECT_URL_لێرە";
+const SUPABASE_KEY = "PUBLIC_KEY_لێرە";
 
-function showMods(){
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function loadMods(){
  const area=document.getElementById("mods");
- const search=document.getElementById("search").value.toLowerCase();
+ const {data,error}=await db.from("mods").select("*").order("created_at",{ascending:false});
+ if(error){area.innerText="هەڵە لە بارکردنی مۆدەکان";return;}
  area.innerHTML="";
-
- mods.filter(m=>m.name.toLowerCase().includes(search))
- .forEach(m=>{
-  const card=document.createElement("div");
-  card.className="card";
-
-  const img=document.createElement("img");
-  img.src=m.image;
-  img.alt=m.name;
-
-  const title=document.createElement("h3");
-  title.textContent=m.name;
-
-  const link=document.createElement("a");
-  link.className="download";
-  link.href=m.link;
-  link.textContent="⬇ Download Mod";
-  link.target="_blank";
-  link.rel="noopener";
-
-  card.append(img,title,link);
-  area.append(card);
+ data.forEach(m=>{
+  area.innerHTML+=`
+  <div class="card">
+  <h3>${safe(m.name)}</h3>
+  ${m.image_url?`<img src="${safe(m.image_url)}">`:""}
+  <p><a href="${safe(m.file_url)}" target="_blank">⬇️ دابەزاندنی مۆد</a></p>
+  </div>`;
  });
 }
 
-function login(){
- const pass=prompt("Admin Password:");
- if(pass==="CHANGE-ME-123"){
-  document.getElementById("admin").style.display="block";
-  alert("Welcome Admin!");
- }else{
-  alert("Wrong Password!");
- }
+function safe(s){
+ const d=document.createElement("div");
+ d.textContent=s||"";
+ return d.innerHTML;
 }
 
-function addMod(){
+async function login(){
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById("email").value,
+  password:document.getElementById("password").value
+ });
+ document.getElementById("status").innerText=error?error.message:"چوویتە ژوورەوە";
+ checkLogin();
+}
+
+async function checkLogin(){
+ const {data}=await db.auth.getSession();
+ document.getElementById("admin").style.display=data.session?"block":"none";
+}
+
+async function logout(){
+ await db.auth.signOut();
+ checkLogin();
+}
+
+async function addMod(){
  const name=document.getElementById("modname").value.trim();
- const image=document.getElementById("modimage").value.trim();
- const link=document.getElementById("modlink").value.trim();
+ const file=document.getElementById("file").files[0];
+ const img=document.getElementById("image").files[0];
+ if(!name||!file){alert("ناوی مۆد و فایلی مۆد پڕبکەرەوە");return;}
+ if(!/\.(mcaddon|mcpack)$/i.test(file.name)){alert("تەنها فایلی mcaddon یان mcpack");return;}
 
- if(!name||!image||!link){
-  alert("Fill all fields!");
-  return;
+ const filePath=Date.now()+"_"+file.name;
+ let result=await db.storage.from("mods").upload(filePath,file);
+ if(result.error){alert(result.error.message);return;}
+ const fileUrl=db.storage.from("mods").getPublicUrl(filePath).data.publicUrl;
+
+ let imageUrl=null;
+ if(img){
+  const imagePath=Date.now()+"_"+img.name;
+  const up=await db.storage.from("mods").upload(imagePath,img);
+  if(up.error){alert(up.error.message);return;}
+  imageUrl=db.storage.from("mods").getPublicUrl(imagePath).data.publicUrl;
  }
 
- mods.push({name,image,link});
- showMods();
-
- document.getElementById("modname").value="";
- document.getElementById("modimage").value="";
- document.getElementById("modlink").value="";
- alert("Mod added!");
+ const {error}=await db.from("mods").insert({
+  name:name,image_url:imageUrl,file_url:fileUrl
+ });
+ if(error){alert(error.message);return;}
+ alert("مۆدەکە زیادکرا!");
+ loadMods();
 }
 
-document.getElementById("search").addEventListener("input",showMods);
-showMods();
+loadMods();
+checkLogin();
 </script>
-
 </body>
 </html>
-
